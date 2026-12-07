@@ -28,6 +28,7 @@ export type Database = {
           train_size: number | null
           trained_at: string | null
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           f1_score?: number | null
@@ -66,6 +67,7 @@ export type Database = {
           processing_ms: number | null
           review_text: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -93,6 +95,7 @@ export type Database = {
           label: string
           review_text: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
