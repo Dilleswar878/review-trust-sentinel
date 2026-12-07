@@ -1,3 +1,4 @@
+import { at } from "@/lib/ml/array-access";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -87,7 +88,7 @@ function ModelsPage() {
   const onFile = async (file: File): Promise<void> => {
     const rows = parseCsv(await file.text());
     if (rows.length < 2) return void toast.error("CSV is empty", { description: "Expected a header row plus data rows." });
-    const header = rows[0]!.map((h) => h.trim().toLowerCase());
+    const header = at(rows, 0).map((h) => h.trim().toLowerCase());
     const ti = header.indexOf("review_text");
     const li = header.indexOf("label");
     if (ti < 0 || li < 0) return void toast.error("Missing columns", { description: "The CSV needs review_text and label columns." });

@@ -1,3 +1,4 @@
+import { at } from "./array-access";
 import { tokenize } from "./preprocess";
 
 export type SparseVec = { idx: number[]; val: number[] };
@@ -37,20 +38,20 @@ export class TfidfVectorizer {
     const val: number[] = [];
     let norm = 0;
     for (const [i, c] of counts) {
-      const v = (1 + Math.log(c)) * this.idf[i]!;
+      const v = (1 + Math.log(c)) * at(this.idf, i);
       idx.push(i);
       val.push(v);
       norm += v * v;
     }
     norm = Math.sqrt(norm) || 1;
-    for (let k = 0; k < val.length; k++) val[k] /= norm;
+    for (let k = 0; k < val.length; k++) val[k] = at(val, k) / norm;
     return { idx, val };
   }
 }
 
 export function dot(w: Float64Array, x: SparseVec) {
   let s = 0;
-  for (let k = 0; k < x.idx.length; k++) s += w[x.idx[k]!] * x.val[k]!;
+  for (let k = 0; k < x.idx.length; k++) s += at(w, at(x.idx, k)) * at(x.val, k);
   return s;
 }
 
@@ -70,8 +71,8 @@ export function shuffle<T>(arr: T[], rand: () => number) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    const tmp = a[i]!;
-    a[i] = a[j]!;
+    const tmp = at(a, i);
+    a[i] = at(a, j);
     a[j] = tmp;
   }
   return a;

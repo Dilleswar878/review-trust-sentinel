@@ -1,3 +1,4 @@
+import { at } from "./ml/array-access";
 import { format } from "date-fns";
 import { MODEL_META, isModelKey } from "./ml/models-meta";
 
@@ -12,7 +13,7 @@ export const dateShort = (iso: string) => format(new Date(iso), "dd MMM, HH:mm")
 
 export function toCsv(rows: Record<string, unknown>[]) {
   if (!rows.length) return "";
-  const headers = Object.keys(rows[0]!);
+  const headers = Object.keys(at(rows, 0));
   const esc = (v: unknown) => {
     const s = v == null ? "" : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
