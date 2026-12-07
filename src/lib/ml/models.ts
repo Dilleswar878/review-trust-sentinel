@@ -18,8 +18,8 @@ export class MultinomialNB implements Classifier {
     const totals = [new Float64Array(dim), new Float64Array(dim)];
     const counts = [0, 0];
     X.forEach((x, n) => {
-      counts[y[n]]++;
-      for (let k = 0; k < x.idx.length; k++) totals[y[n]][x.idx[k]] += x.val[k];
+      counts[y[n]!]++;
+      for (let k = 0; k < x.idx.length; k++) totals[y[n]!]![x.idx[k]!] += x.val[k]!;
     });
     this.logPrior = counts.map((c) => Math.log(c / X.length));
     this.logLik = totals.map((t) => {
@@ -28,8 +28,8 @@ export class MultinomialNB implements Classifier {
     });
   }
   spamScore(x: SparseVec) {
-    const s = [0, 1].map((c) => this.logPrior[c] + dot(this.logLik[c], x));
-    return sigmoid(s[1] - s[0]);
+    const s = [0, 1].map((c) => this.logPrior[c]! + dot(this.logLik[c]!, x));
+    return sigmoid(s[1]! - s[0]!);
   }
 }
 
@@ -50,12 +50,12 @@ export class LogisticRegression implements Classifier {
       const grad = new Float64Array(dim);
       let gb = 0;
       for (let i = 0; i < n; i++) {
-        const err = sigmoid(dot(this.w, X[i]) + this.b) - y[i];
-        const x = X[i];
-        for (let k = 0; k < x.idx.length; k++) grad[x.idx[k]] += err * x.val[k];
+        const err = sigmoid(dot(this.w, X[i]!) + this.b) - y[i]!;
+        const x = X[i]!;
+        for (let k = 0; k < x.idx.length; k++) grad[x.idx[k]!] += err * x.val[k]!;
         gb += err;
       }
-      for (let j = 0; j < dim; j++) this.w[j] -= this.lr * (grad[j] / n + this.l2 * this.w[j]);
+      for (let j = 0; j < dim; j++) this.w[j] -= this.lr * (grad[j]! / n + this.l2 * this.w[j]!);
       this.b -= (this.lr * gb) / n;
     }
   }
@@ -82,13 +82,13 @@ export class LinearSVM implements Classifier {
     for (let e = 0; e < this.epochs; e++) {
       for (const i of shuffle(order, rand)) {
         const eta = 1 / (this.lambda * (t + 100));
-        const yi = y[i] === 1 ? 1 : -1;
-        const margin = yi * (dot(this.w, X[i]) + this.b);
+        const yi = y[i]! === 1 ? 1 : -1;
+        const margin = yi * (dot(this.w, X[i]!) + this.b);
         const scale = 1 - eta * this.lambda;
         for (let j = 0; j < dim; j++) this.w[j] *= scale;
         if (margin < 1) {
-          const x = X[i];
-          for (let k = 0; k < x.idx.length; k++) this.w[x.idx[k]] += eta * yi * x.val[k];
+          const x = X[i]!;
+          for (let k = 0; k < x.idx.length; k++) this.w[x.idx[k]!] += eta * yi * x.val[k]!;
           this.b += eta * yi * 0.1;
         }
         t++;
@@ -118,7 +118,7 @@ export class RandomForest implements Classifier {
     const rand = mulberry32(this.seed);
     const dense = X.map((x) => {
       const m = new Map<number, number>();
-      x.idx.forEach((i, k) => m.set(i, x.val[k]));
+      x.idx.forEach((i, k) => m.set(i, x.val[k]!));
       return m;
     });
     this.trees = [];
@@ -128,21 +128,21 @@ export class RandomForest implements Classifier {
     }
   }
   private grow(rows: number[], X: Map<number, number>[], y: number[], depth: number, rand: () => number): TreeNode {
-    const pos = rows.reduce((a, r) => a + y[r], 0);
+    const pos = rows.reduce((a, r) => a + y[r]!, 0);
     const p = pos / rows.length;
     if (depth >= this.maxDepth || rows.length < 3 || pos === 0 || pos === rows.length) return { leaf: true, p };
     const present = new Set<number>();
-    for (const r of rows) for (const f of X[r].keys()) present.add(f);
+    for (const r of rows) for (const f of X[r]!.keys()) present.add(f);
     const feats = shuffle([...present], rand).slice(0, Math.max(4, Math.ceil(Math.sqrt(present.size) * 1.5)));
     const gini = (a: number, n: number) => (n === 0 ? 0 : 1 - (a / n) ** 2 - ((n - a) / n) ** 2);
     const parent = gini(pos, rows.length);
     let best = { gain: 1e-9, f: -1, t: 0 };
     for (const f of feats) {
-      const vals = [...new Set(rows.map((r) => X[r].get(f) ?? 0))].sort((a, b) => a - b);
-      const cands = vals.length > 4 ? [vals[0], vals[Math.floor(vals.length / 2)]] : vals.slice(0, -1);
+      const vals = [...new Set(rows.map((r) => X[r]!.get(f) ?? 0))].sort((a, b) => a - b);
+      const cands = vals.length > 4 ? [vals[0]!, vals[Math.floor(vals.length / 2)]!] : vals.slice(0, -1);
       for (const t of cands) {
         let ln = 0, lp = 0;
-        for (const r of rows) if ((X[r].get(f) ?? 0) <= t) { ln++; lp += y[r]; }
+        for (const r of rows) if ((X[r]!.get(f) ?? 0) <= t) { ln++; lp += y[r]!; }
         const rn = rows.length - ln, rp = pos - lp;
         if (ln === 0 || rn === 0) continue;
         const gain = parent - (ln / rows.length) * gini(lp, ln) - (rn / rows.length) * gini(rp, rn);
@@ -150,13 +150,13 @@ export class RandomForest implements Classifier {
       }
     }
     if (best.f < 0) return { leaf: true, p };
-    const L = rows.filter((r) => (X[r].get(best.f) ?? 0) <= best.t);
-    const R = rows.filter((r) => (X[r].get(best.f) ?? 0) > best.t);
+    const L = rows.filter((r) => (X[r]!.get(best.f) ?? 0) <= best.t);
+    const R = rows.filter((r) => (X[r]!.get(best.f) ?? 0) > best.t);
     return { leaf: false, f: best.f, t: best.t, l: this.grow(L, X, y, depth + 1, rand), r: this.grow(R, X, y, depth + 1, rand) };
   }
   spamScore(x: SparseVec) {
     const m = new Map<number, number>();
-    x.idx.forEach((i, k) => m.set(i, x.val[k]));
+    x.idx.forEach((i, k) => m.set(i, x.val[k]!));
     let s = 0;
     for (const tree of this.trees) {
       let n = tree;

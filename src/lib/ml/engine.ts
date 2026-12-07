@@ -110,7 +110,7 @@ export function explain(engine: TrainedEngine, text: string, label: "spam" | "ge
   const lr = engine.models.logistic_regression as LogisticRegression;
   const x = engine.vectorizer.transform(text);
   const contribs = x.idx
-    .map((i, k) => ({ term: engine.vectorizer.terms[i], c: lr.w[i] * x.val[k] }))
+    .map((i, k) => ({ term: engine.vectorizer.terms[i] ?? "", c: (lr.w[i] ?? 0) * (x.val[k] ?? 0) }))
     .filter((t) => !t.term.startsWith("__"));
   const spamTerms = contribs.filter((t) => t.c > 0).sort((a, b) => b.c - a.c).slice(0, 4).map((t) => t.term.replace(/_/g, " "));
   const genuineTerms = contribs.filter((t) => t.c < 0).sort((a, b) => a.c - b.c).slice(0, 4).map((t) => t.term.replace(/_/g, " "));

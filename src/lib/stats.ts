@@ -23,7 +23,7 @@ export function buildTrend(rows: Row[], period: Period, now = new Date()) {
     const start = cfg.add(end, i - (cfg.count - 1));
     return { start, label: format(start, cfg.fmt), spam: 0, genuine: 0, total: 0 };
   });
-  const first = buckets[0].start.getTime();
+  const first = buckets[0]!.start.getTime();
   for (const r of rows) {
     const t = new Date(r.created_at);
     if (t.getTime() < first) continue;
@@ -34,7 +34,7 @@ export function buildTrend(rows: Row[], period: Period, now = new Date()) {
     else b.genuine++;
     b.total++;
   }
-  return { buckets: buckets.map(({ start: _s, ...rest }) => rest), since: buckets[0].start };
+  return { buckets: buckets.map(({ start: _s, ...rest }) => rest), since: buckets[0]!.start };
 }
 
 export function byModel(rows: Row[]) {

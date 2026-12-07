@@ -74,11 +74,9 @@ export const modelsQuery = queryOptions({
 export const uploadedSamplesQuery = queryOptions({
   queryKey: ["training-samples"],
   queryFn: async () => {
-    const [spam, genuine] = await Promise.all(
-      (["spam", "genuine"] as const).map((label) =>
-        supabase.from("training_samples").select("id", { count: "exact", head: true }).eq("label", label),
-      ),
-    );
+    const count = (label: "spam" | "genuine") =>
+      supabase.from("training_samples").select("id", { count: "exact", head: true }).eq("label", label);
+    const [spam, genuine] = await Promise.all([count("spam"), count("genuine")]);
     if (spam.error) throw new Error(spam.error.message);
     if (genuine.error) throw new Error(genuine.error.message);
     return { spam: spam.count ?? 0, genuine: genuine.count ?? 0 };

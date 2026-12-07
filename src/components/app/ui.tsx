@@ -19,7 +19,7 @@ export function Panel({ className, children }: { className?: string; children: R
   return <section className={cn("panel animate-rise p-5 sm:p-6", className)}>{children}</section>;
 }
 
-export function PanelTitle({ title, hint, right }: { title: string; hint?: string; right?: ReactNode }) {
+export function PanelTitle({ title, hint, right }: { title: string; hint?: string | undefined; right?: ReactNode }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div>

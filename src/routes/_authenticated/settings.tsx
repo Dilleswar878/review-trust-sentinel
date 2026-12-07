@@ -11,7 +11,7 @@ import { useActiveModel, useTheme, type Theme } from "@/lib/preferences";
 import { servicesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
       { title: "Settings — SpamGuard AI" },
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
-function StatusRow({ icon: Icon, title, ok, loading, message, detail }: { icon: typeof Database; title: string; ok?: boolean; loading: boolean; message?: string; detail?: string }) {
+function StatusRow({ icon: Icon, title, ok, loading, message, detail }: { icon: typeof Database; title: string; ok?: boolean | undefined; loading: boolean; message?: string | undefined; detail?: string | undefined }) {
   return (
     <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
@@ -156,7 +156,7 @@ function SettingsPage() {
         </dl>
         <p className="mt-4 flex gap-2 text-xs text-muted-foreground">
           <Info className="mt-0.5 size-3.5 shrink-0" />
-          This demo has no sign-in: anyone with the link can analyse, view and delete reviews. Predictions are estimates, not guaranteed truth.
+          Each account sees and manages only its own reviews. Predictions are estimates, not guaranteed truth.
         </p>
       </Panel>
     </>

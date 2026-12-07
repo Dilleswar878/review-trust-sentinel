@@ -27,7 +27,7 @@ import { modelsQuery, uploadedSamplesQuery } from "@/lib/queries";
 import { clearTrainingSamples, trainAndCompare, uploadTrainingSamples } from "@/lib/spamguard.functions";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/models")({
+export const Route = createFileRoute("/_authenticated/models")({
   head: () => ({
     meta: [
       { title: "Model Performance — SpamGuard AI" },
@@ -84,13 +84,13 @@ function ModelsPage() {
     onError: (e) => toast.error("Could not clear samples", { description: e instanceof Error ? e.message : undefined }),
   });
 
-  const onFile = async (file: File) => {
+  const onFile = async (file: File): Promise<void> => {
     const rows = parseCsv(await file.text());
-    if (rows.length < 2) return toast.error("CSV is empty", { description: "Expected a header row plus data rows." });
-    const header = rows[0].map((h) => h.trim().toLowerCase());
+    if (rows.length < 2) return void toast.error("CSV is empty", { description: "Expected a header row plus data rows." });
+    const header = rows[0]!.map((h) => h.trim().toLowerCase());
     const ti = header.indexOf("review_text");
     const li = header.indexOf("label");
-    if (ti < 0 || li < 0) return toast.error("Missing columns", { description: "The CSV needs review_text and label columns." });
+    if (ti < 0 || li < 0) return void toast.error("Missing columns", { description: "The CSV needs review_text and label columns." });
     const valid: { review_text: string; label: "spam" | "genuine" }[] = [];
     let skipped = 0;
     for (const r of rows.slice(1)) {
@@ -99,8 +99,8 @@ function ModelsPage() {
       if (t.length >= 10 && t.length <= 5000 && (l === "spam" || l === "genuine")) valid.push({ review_text: t, label: l });
       else skipped++;
     }
-    if (!valid.length) return toast.error("No valid rows", { description: "Labels must be spam or genuine and text at least 10 characters." });
-    if (valid.length > 2000) return toast.error("Too many rows", { description: "Upload up to 2000 rows at a time." });
+    if (!valid.length) return void toast.error("No valid rows", { description: "Labels must be spam or genuine and text at least 10 characters." });
+    if (valid.length > 2000) return void toast.error("Too many rows", { description: "Upload up to 2000 rows at a time." });
     if (skipped) toast.warning(`${skipped} invalid rows skipped`);
     uploadMut.mutate(valid);
   };
@@ -263,14 +263,14 @@ function ModelsPage() {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="ghost" className="text-destructive" disabled={!upCount || clearMut.isPending}>
-                  <Trash2 /> Remove uploaded samples
+                  <Trash2 /> Remove my uploaded samples
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Remove all uploaded samples?</AlertDialogTitle>
+                  <AlertDialogTitle>Remove your uploaded samples?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    The {upCount} uploaded rows will be deleted. The built-in demo dataset is kept.
+                    Rows you uploaded will be deleted. Samples from other users and the built-in demo dataset are kept.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

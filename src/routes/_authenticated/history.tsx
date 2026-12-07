@@ -25,7 +25,7 @@ import { dateTime, downloadFile, modelLabel, modelShort, pct, toCsv } from "@/li
 import type { ReviewRow } from "@/lib/queries";
 import { deleteReview } from "@/lib/spamguard.functions";
 
-export const Route = createFileRoute("/history")({
+export const Route = createFileRoute("/_authenticated/history")({
   head: () => ({
     meta: [
       { title: "Review History — SpamGuard AI" },

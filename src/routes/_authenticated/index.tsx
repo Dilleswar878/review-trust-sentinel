@@ -8,7 +8,7 @@ import { dateShort, modelShort, pct } from "@/lib/format";
 import { allReviewsQuery, modelsQuery, recentReviewsQuery } from "@/lib/queries";
 import { buildTrend, summarize } from "@/lib/stats";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
       { title: "Dashboard — SpamGuard AI" },

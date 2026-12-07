@@ -1,6 +1,8 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, Moon, ScanSearch, ShieldCheck, Sun } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { LogOut, Menu, Moon, ScanSearch, ShieldCheck, Sun } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { MODEL_META } from "@/lib/ml/models-meta";
@@ -22,7 +24,7 @@ function Brand() {
   );
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav className="flex flex-col gap-1">
@@ -51,8 +53,20 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const [model] = useActiveModel();
+  const [email, setEmail] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+  }, []);
+  const signOut = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", search: {}, replace: true });
+  };
   return (
     <div className="flex h-full flex-col gap-8 p-4">
       <Brand />
@@ -66,6 +80,15 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         <Link to="/models" onClick={onNavigate} className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
           Change model →
         </Link>
+      </div>
+      <div className="flex items-center gap-2 border-t border-sidebar-border pt-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] text-muted-foreground">Signed in as</p>
+          <p className="truncate text-sm font-medium">{email ?? "…"}</p>
+        </div>
+        <Button variant="ghost" size="icon" aria-label="Sign out" onClick={signOut}>
+          <LogOut className="size-4" />
+        </Button>
       </div>
     </div>
   );

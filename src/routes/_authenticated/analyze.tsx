@@ -16,7 +16,7 @@ import { useActiveModel } from "@/lib/preferences";
 import { analyzeReview } from "@/lib/spamguard.functions";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/analyze")({
+export const Route = createFileRoute("/_authenticated/analyze")({
   head: () => ({
     meta: [
       { title: "Review Analysis — SpamGuard AI" },

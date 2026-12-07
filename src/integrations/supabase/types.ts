@@ -66,6 +66,7 @@ export type Database = {
           predicted_label: string
           processing_ms: number | null
           review_text: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -76,6 +77,7 @@ export type Database = {
           predicted_label: string
           processing_ms?: number | null
           review_text: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -85,6 +87,7 @@ export type Database = {
           predicted_label?: string
           processing_ms?: number | null
           review_text?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -94,6 +97,7 @@ export type Database = {
           id: number
           label: string
           review_text: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -101,12 +105,14 @@ export type Database = {
           id?: never
           label: string
           review_text: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
           id?: never
           label?: string
           review_text?: string
+          user_id?: string | null
         }
         Relationships: []
       }

@@ -11,7 +11,7 @@ import { MODEL_KEYS } from "@/lib/ml/models-meta";
 import { allReviewsQuery, modelsQuery } from "@/lib/queries";
 import { buildTrend, byModel, summarize, type Period } from "@/lib/stats";
 
-export const Route = createFileRoute("/analytics")({
+export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({
     meta: [
       { title: "Analytics — SpamGuard AI" },
